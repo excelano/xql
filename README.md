@@ -1,6 +1,6 @@
 # xql
 
-**XQL — Excelano Query Language.** One CLI, one SQL-shaped query language, multiple backends.
+**XQL, the Excelano Query Language.** One CLI, one SQL-shaped query language, multiple backends.
 
 `xql` binds to a tabular data source at startup and runs SELECT, UPDATE, DELETE, and INSERT against it. Writes preview first, apply on confirmation. The grammar is shared across backends; only the I/O differs.
 
@@ -30,21 +30,21 @@ Updated 8 of 8 rows. Wrote tasks.csv.
 
 ## Why
 
-Tabular data lives in many places — CSVs on disk, SharePoint Lists in M365 tenants, Excel exports, database tables. Editing them in bulk is awkward. Spreadsheet apps choke past a few hundred thousand rows, point-and-click web UIs are not scriptable, and writing a one-off script for each transform is overkill. `xql` is the smallest tool that lets you write one SQL statement, see what it would change, and commit if it is right — against whichever backend matches the data you have in front of you.
+Tabular data lives in many places: CSVs on disk, SharePoint Lists in M365 tenants, Excel exports, database tables. Editing them in bulk is awkward. Spreadsheet apps choke past a few hundred thousand rows, point-and-click web UIs are not scriptable, and writing a one-off script for each transform is overkill. `xql` is the smallest tool that lets you write one SQL statement, see what it would change, and commit if it is right, against whichever backend matches the data you have in front of you.
 
-The grammar is identical across backends — code written against `xql csv` runs against `xql sp` once you point it at a list.
+The grammar is identical across backends: code written against `xql csv` runs against `xql sp` once you point it at a list.
 
 ## The tabular family
 
-`xql` belongs to a family of small tools split by **what changes**. [xray](https://github.com/excelano/xray) observes and changes nothing — it profiles a delimited file's shape, types, and hazards before you touch it. [xled](https://github.com/excelano/xled) edits cell *values*: sed's `s///` and a per-row compute layer, applied over Excel-style ranges, never altering the table's shape. [xshape](https://github.com/excelano/xshape) changes the grid's *geometry* — pivot, unpivot, split, explode, merge. `xql` queries the *row set*: filter, aggregate, group, sort, and write back through DML. A join needs a second table and belongs to a SQL engine such as DuckDB, and converting between office formats is [this2that](https://github.com/excelano/this2that)'s.
+`xql` belongs to a family of small tools split by **what changes**. [xray](https://github.com/excelano/xray) observes and changes nothing, profiling a delimited file's shape, types, and hazards before you touch it. [xled](https://github.com/excelano/xled) edits cell *values*: sed's `s///` and a per-row compute layer, applied over Excel-style ranges, never altering the table's shape. [xshape](https://github.com/excelano/xshape) changes the grid's *geometry* (pivot, unpivot, split, explode, merge). `xql` queries the *row set*: filter, aggregate, group, sort, and write back through DML. A join needs a second table and belongs to a SQL engine such as DuckDB, and converting between office formats is [this2that](https://github.com/excelano/this2that)'s.
 
-The split decides where a job goes. Rewriting the text inside cells by pattern is xled's, even when a `WHERE` would have picked the same rows. Turning one column into several is xshape's. Anything that answers a question *about* the rows — how many, which ones, grouped by what — is `xql`'s. When you land in the wrong tool, the error says which one has the capability rather than just refusing; that routing runs in both directions across the family.
+The split decides where a job goes. Rewriting the text inside cells by pattern is xled's, even when a `WHERE` would have picked the same rows. Turning one column into several is xshape's. Anything that answers a question *about* the rows (how many, which ones, grouped by what) is `xql`'s. When you land in the wrong tool, the error says which one has the capability rather than just refusing; that routing runs in both directions across the family.
 
 They compose over plain CSV, so a job that needs two of them is a pipeline, not a compromise: profile with `xray`, normalize values with `xled`, then query the result here.
 
 ## Install
 
-Every install line below ends with `xql --install-skill`. That installs the [Claude Code skill](#use-it-from-claude-code) alongside the binary. Drop it if you do not use Claude Code — the CLI itself does not need it.
+Every install line below ends with `xql --install-skill`. That installs the [Claude Code skill](#use-it-from-claude-code) alongside the binary. Drop it if you do not use Claude Code; the CLI itself does not need it.
 
 ### Debian and Ubuntu
 
@@ -88,8 +88,8 @@ Update it the way you installed it: `apt upgrade`, `winget upgrade`, or the `go 
 | Name | Extensions |
 |------|------------|
 | `csv` | `.csv`, `.tsv` |
-| `sp`  | (never inferred — URL + auth required) |
-| `xinglet` | (never inferred — `xinglet://` URL + Bearer token required; read-only) |
+| `sp`  | (never inferred: URL + auth required) |
+| `xinglet` | (never inferred: `xinglet://` URL + Bearer token required; read-only) |
 
 `xql --help` lists registered backends. `xql <backend> --help` shows backend-specific flags.
 
@@ -99,7 +99,7 @@ Update it the way you installed it: `apt upgrade`, `winget upgrade`, or the `go 
 2. Otherwise, if `argv[1]` has a recognized file extension, route to the matching backend with `argv[1:]`.
 3. Otherwise, error.
 
-No content sniffing. A missing or unknown extension is a usage error — fall back to the explicit subcommand.
+No content sniffing. A missing or unknown extension is a usage error. Fall back to the explicit subcommand.
 
 ## Usage
 
@@ -112,7 +112,7 @@ xql <path>           # equivalent when the extension is .csv or .tsv
 
 Opens a prompt bound to the file. Arrow keys recall history, Ctrl-R searches it, Ctrl-D exits. History persists at `~/.config/xql/history-csv` across sessions (one history file per backend).
 
-The REPL accepts SQL statements one per line plus a few meta-commands as plain words (case-insensitive): `help` or `?` shows command help, `describe` prints the column schema with inferred types (`describe all` on `xql sp` includes the SharePoint system columns hidden by default), `refresh` re-reads the file from disk, and `quit` or `exit` leaves the REPL. Output controls follow sqlite shapes (without the leading dot): `mode <table|tsv|csv|json>` sets how results render to stdout, `headers on|off` toggles the column-name row, `output 'PATH'` redirects subsequent SELECT results to PATH as CSV (sticky — type `output` with no argument to clear), and `once 'PATH'` redirects only the next statement. Runtime toggles use `set <name> on|off`; `set all-fields on` includes hidden SharePoint columns in `SELECT *`, and bare `set` lists the current state.
+The REPL accepts SQL statements one per line plus a few meta-commands as plain words (case-insensitive): `help` or `?` shows command help, `describe` prints the column schema with inferred types (`describe all` on `xql sp` includes the SharePoint system columns hidden by default), `refresh` re-reads the file from disk, and `quit` or `exit` leaves the REPL. Output controls follow sqlite shapes (without the leading dot): `mode <table|tsv|csv|json>` sets how results render to stdout, `headers on|off` toggles the column-name row, `output 'PATH'` redirects subsequent SELECT results to PATH as CSV (sticky, cleared by `output` with no argument), and `once 'PATH'` redirects only the next statement. Runtime toggles use `set <name> on|off`; `set all-fields on` includes hidden SharePoint columns in `SELECT *`, and bare `set` lists the current state.
 
 Writes (INSERT, UPDATE, DELETE) preview by default. `xql` prints the affected count, a sample of the rows that match, and then prompts `Apply? [y/N]:`. Anything but `y` cancels. Append `!` to skip the prompt and commit immediately:
 
@@ -136,14 +136,14 @@ Runs one statement and exits. Writes need `--commit`; a bare DELETE (no WHERE cl
 
 By default, the CSV backend expects a header row, double-quote quoting, and UTF-8. The delimiter comes from the file extension: tab for `.tsv`, comma for everything else. Override with:
 
-- `--no-input-header`, `--no-header` — file has no header; columns are named `col1`, `col2`, ...
-- `-d`, `--delim CHAR` — single-character delimiter (use `\t` for tab)
+- `--no-input-header`, `--no-header`: file has no header; columns are named `col1`, `col2`, ...
+- `-d`, `--delim CHAR`: single-character delimiter (use `\t` for tab)
 
-A UTF-8 byte-order mark (BOM) at the start of the file — common in Excel's "Save as CSV UTF-8" output — is stripped automatically; the first column name is not prefixed with it. CRLF and LF line endings are both accepted. Fields containing the delimiter, embedded quotes, or embedded newlines work as long as they are properly double-quoted per RFC 4180.
+A UTF-8 byte-order mark (BOM) at the start of the file (common in Excel's "Save as CSV UTF-8" output) is stripped automatically; the first column name is not prefixed with it. CRLF and LF line endings are both accepted. Fields containing the delimiter, embedded quotes, or embedded newlines work as long as they are properly double-quoted per RFC 4180.
 
-If the file looks like UTF-7 (the `+ACI-` escape that Scoutbook exports emit) or carries a UTF-16 BOM, `xql` prints a warning at startup with the `iconv` command needed to convert it to UTF-8, then proceeds. Detection is done from byte-perfect signatures only — no encoding-guessing heuristic — so a false positive on a real UTF-8 file is vanishingly unlikely.
+If the file looks like UTF-7 (the `+ACI-` escape that Scoutbook exports emit) or carries a UTF-16 BOM, `xql` prints a warning at startup with the `iconv` command needed to convert it to UTF-8, then proceeds. Detection is done from byte-perfect signatures only, with no encoding-guessing heuristic, so a false positive on a real UTF-8 file is vanishingly unlikely.
 
-Parsing uses `LazyQuotes = true`, which is forgiving about bare quotes mid-field and unbalanced quotes — usually a good thing for messy real-world files, but it can mask data corruption in a CSV that was truncated mid-export. A row count that does not match what you expect is the symptom.
+Parsing uses `LazyQuotes = true`, which is forgiving about bare quotes mid-field and unbalanced quotes. That is usually a good thing for messy real-world files, but it can mask data corruption in a CSV that was truncated mid-export. A row count that does not match what you expect is the symptom.
 
 Headers are trimmed of leading and trailing whitespace; the load fails clearly if a header is empty or duplicates another header, since both quietly corrupt schema lookups.
 
@@ -188,17 +188,17 @@ export XINGLET_TOKEN=xglt_...
 xql xinglet xinglet://<uuid>
 ```
 
-`XINGLET_BASE_URL` overrides the server host if you self-host xinglet on a different domain (default `https://xinglet.com`). The token is sent only on the URL named on the command line — `xql` does not store, log, or persist it.
+`XINGLET_BASE_URL` overrides the server host if you self-host xinglet on a different domain (default `https://xinglet.com`). The token is sent only on the URL named on the command line, and `xql` does not store, log, or persist it.
 
-The backend is **read-only**: only `SELECT` is supported. `INSERT`, `UPDATE`, and `DELETE` are rejected with a clear error, since the server exposes no write endpoint over Bearer auth. `refresh` re-fetches the list and rebuilds the table — useful for catching upstream edits without restarting the REPL. History persists at `~/.config/xql/history-xinglet`.
+The backend is **read-only**: only `SELECT` is supported. `INSERT`, `UPDATE`, and `DELETE` are rejected with a clear error, since the server exposes no write endpoint over Bearer auth. `refresh` re-fetches the list and rebuilds the table, which is useful for catching upstream edits without restarting the REPL. History persists at `~/.config/xql/history-xinglet`.
 
-The xinglist export carries inline column type annotations (`Count:number`, `Joined:date`, `Status:choice(active|inactive)`) which the backend translates to xql type hints automatically — queries reference the bare column name (`Count`, `Joined`, `Status`) and comparisons run against the correct type.
+The xinglist export carries inline column type annotations (`Count:number`, `Joined:date`, `Status:choice(active|inactive)`) which the backend translates to xql type hints automatically: queries reference the bare column name (`Count`, `Joined`, `Status`) and comparisons run against the correct type.
 
 ## SQL subset
 
-`xql` implements a deliberately small SQL grammar: `SELECT` and DML with literal values, simple `WHERE` predicates, aggregates, `GROUP BY`, `HAVING`, `ORDER BY`, `LIMIT`, `OFFSET`. `GROUP BY` accepts expressions, and the scalar functions — `LOWER`, `UPPER`, `TRIM` for string normalization, `YEAR`, `MONTH`, `DAY` for calendar components — are available in projections, predicates, and grouping alike. No JOINs, no subqueries. The same grammar applies across all backends; backend-specific differences (OData translation, identifier resolution, type coercion, read-only mode for `xql xinglet`) are noted inline. See [GRAMMAR.md](GRAMMAR.md) for the full formal grammar and semantics.
+`xql` implements a deliberately small SQL grammar: `SELECT` and DML with literal values, simple `WHERE` predicates, aggregates, `GROUP BY`, `HAVING`, `ORDER BY`, `LIMIT`, `OFFSET`. `GROUP BY` accepts expressions, and the scalar functions (`LOWER`, `UPPER`, `TRIM` for string normalization, `YEAR`, `MONTH`, `DAY` for calendar components) are available in projections, predicates, and grouping alike. No JOINs, no subqueries. The same grammar applies across all backends; backend-specific differences (OData translation, identifier resolution, type coercion, read-only mode for `xql xinglet`) are noted inline. See [GRAMMAR.md](GRAMMAR.md) for the full formal grammar and semantics.
 
-Case-insensitive dedup profiling — the canonical use for the scalar functions — reads like this:
+Case-insensitive dedup profiling, the canonical use for the scalar functions, reads like this:
 
 ```sql
 SELECT LOWER(application_name) AS k, COUNT(*) AS n
@@ -219,9 +219,9 @@ ORDER BY y, m
 
 They read a `date` column directly, and a `string` column whose values are ISO dates. A cell that isn't a date yields `NULL` for that row rather than failing the query, but a column inferred as `int` or `float` is rejected before the scan starts — Excel would answer with a serial number there, and `xql` has none to give.
 
-Column names are case-insensitive on input — `select * where firstname = 'John'` resolves against a `Firstname` header. Output preserves the canonical header case. If a schema carries two columns that differ only in case (`ID` and `id`), referencing either form returns an ambiguous-column error rather than guessing.
+Column names are case-insensitive on input: `select * where firstname = 'John'` resolves against a `Firstname` header. Output preserves the canonical header case. If a schema carries two columns that differ only in case (`ID` and `id`), referencing either form returns an ambiguous-column error rather than guessing.
 
-On the SharePoint backend, columns can be referenced by either their internal name (what Graph uses for `$filter` and PATCH) or their display name (what the SharePoint UI shows). `describe` lists both side by side when they differ. CSV imports leave you with internal names like `field_5` and display names taken from the CSV header — `select vendor` and `select field_5` resolve to the same column. Use `describe all` to include SharePoint's system/hidden columns, and `set all-fields on` to include them in `SELECT *` at runtime (the launch flag `--all-fields` does the same).
+On the SharePoint backend, columns can be referenced by either their internal name (what Graph uses for `$filter` and PATCH) or their display name (what the SharePoint UI shows). `describe` lists both side by side when they differ. CSV imports leave you with internal names like `field_5` and display names taken from the CSV header; `select vendor` and `select field_5` resolve to the same column. Use `describe all` to include SharePoint's system/hidden columns, and `set all-fields on` to include them in `SELECT *` at runtime (the launch flag `--all-fields` does the same).
 
 ## Use it from Claude Code
 
@@ -233,7 +233,7 @@ xql --install-skill
 
 That writes `~/.claude/skills/xql/` and stamps in the skill's revision, which `xql -V` also prints, so a later run reports whether the skill has fallen behind the binary rather than leaving you to notice. It is safe to re-run: an unchanged skill reports `already current` and nothing is written. `xql --uninstall-skill` removes it. Restart Claude Code afterwards, since skills are discovered at session start.
 
-The skill is compiled into the binary, so this works the same however you installed xql — apt, `go install`, or a build from source.
+The skill is compiled into the binary, so this works the same however you installed xql: apt, `go install`, or a build from source.
 
 The skill lets any Claude Code session use `xql` correctly without hallucinating its SQL subset, splits the SharePoint and local-CSV lanes so the advice to switch to a full SQL engine lands only where one can read the data, and points at xfiles for library *files* rather than list rows.
 
