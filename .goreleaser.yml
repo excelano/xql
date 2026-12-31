@@ -47,7 +47,7 @@ nfpms:
     file_name_template: "{{ .ConventionalFileName }}"
     maintainer: David M. Anderson <david.anderson@excelano.com>
     description: |
-      XQL — Excelano Query Language CLI.
+      SQL for CSV files, SharePoint Lists, and xinglists.
       One binary, one SQL dialect, three backends: CSV files, SharePoint
       Lists over Microsoft Graph, and xinglists (read-only). The same
       SELECT runs against any of them; CSV and SharePoint also take
