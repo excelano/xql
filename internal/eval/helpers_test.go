@@ -52,7 +52,5 @@ func litE(v parse.Value) parse.Expr { return &parse.LiteralExpr{Value: v} }
 func binE(op string, l, r parse.Expr) parse.Expr {
 	return &parse.BinaryExpr{Op: op, L: l, R: r}
 }
-func aggE(fn string, arg parse.Expr) parse.Expr {
-	return &parse.AggregateExpr{Func: fn, Arg: arg}
-}
+
 func aggStar() parse.Expr { return &parse.AggregateExpr{Func: "COUNT", Star: true} }

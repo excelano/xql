@@ -489,37 +489,6 @@ func collectAllAggregates(plan []projEntry, having parse.Predicate) []*parse.Agg
 	return out
 }
 
-// groupKey builds a stable string key from a row's GROUP BY column values,
-// using the same encoding scheme as projectedKey so mixed types, NULL
-// groups, and string-boundary cases all distinguish cleanly. The returned
-// cells are the per-key values in GROUP BY order; the caller stashes them
-// on the group so the projection can re-emit them later.
-func groupKey(row cell.Row, idx []int, types []cell.ColumnType) (string, []cell.Cell) {
-	cells := make([]cell.Cell, len(idx))
-	var b strings.Builder
-	for i, ci := range idx {
-		c := row[ci]
-		cells[i] = c
-		if c.Null {
-			b.WriteString("N|")
-			continue
-		}
-		switch types[i] {
-		case cell.TypeInt:
-			fmt.Fprintf(&b, "I:%d|", c.Int)
-		case cell.TypeFloat:
-			fmt.Fprintf(&b, "F:%g|", c.Float)
-		case cell.TypeBool:
-			fmt.Fprintf(&b, "B:%t|", c.Bool)
-		case cell.TypeDate:
-			fmt.Fprintf(&b, "D:%d|", c.Date.UnixNano())
-		default:
-			fmt.Fprintf(&b, "S:%d:%s|", len(c.Str), c.Str)
-		}
-	}
-	return b.String(), cells
-}
-
 // evalImplicitAggregation handles SELECT with aggregates and no GROUP BY:
 // one slot per unique parse.AggregateExpr pointer, advance once per matched row,
 // finalize, then evaluate each projection expression once with the slot
